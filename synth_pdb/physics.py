@@ -49,6 +49,36 @@ class InvalidDisulfideError(ValueError):
     """
 
 
+class DisulfideNotFormedError(RuntimeError):
+    """A named disulfide pair did not close to bonding distance.
+
+    Unlike InvalidDisulfideError this is not a caller error: the pair is
+    valid, but this attempt's minimization left the sulfurs apart, and a
+    different seed may well form the bond. It subclasses RuntimeError so
+    existing callers keep seeing the failure they saw before, while the
+    CLI retry loop can tell it apart and move to the next attempt under
+    --guarantee-valid or --best-of-N instead of ending the run.
+
+    ``pair`` is the first pair that did not form, ``distance`` its final
+    SG-SG distance in angstroms (None when an SG atom is missing or
+    minimization failed outright), and ``pairs`` every pair that was
+    named.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        pair: tuple[int, int] | None = None,
+        distance: float | None = None,
+        pairs: list[tuple[int, int]] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.pair = pair
+        self.distance = distance
+        self.pairs = list(pairs) if pairs else ([pair] if pair else [])
+
+
 # Residue names that can carry a disulfide sulfur in a structure.
 # DCY is D-cysteine. Preprocessing renames it to CYS for the forcefield,
 # but it is listed here so the check does not depend on that rename.
@@ -148,6 +178,7 @@ if HAS_OPENMM:
                     energy,
                 )
             return False  # Continue minimization
+
 else:
 
     class LoggingMinimizationReporter:  # type: ignore[no-redef]

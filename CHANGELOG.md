@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A named disulfide pair that does not close during minimization no longer
+  ends a `--guarantee-valid` or `--best-of-N` run on the first attempt: the
+  attempt is excluded (with the pair and its final SG-SG distance logged)
+  and the loop moves to the next seed, failing only if every attempt
+  fails. The failure is now raised as `DisulfideNotFormedError` (a
+  `RuntimeError`, carrying the pair and distance) so it can be told apart
+  from `InvalidDisulfideError`, which still exits immediately because no
+  seed can fix an invalid pair. (#75)
+
 ### Changed
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to

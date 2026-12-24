@@ -91,7 +91,7 @@ from .pdb_utils import (
     assemble_pdb_content,
     extract_atomic_content,
 )
-from .physics import EnergyMinimizer, InvalidDisulfideError
+from .physics import DisulfideNotFormedError, EnergyMinimizer, InvalidDisulfideError
 from .relaxation import predict_order_parameters
 
 # Global cache for residue templates to prevent repeated expensive calls to
@@ -482,27 +482,34 @@ def _require_named_disulfides_formed(
         return
     pairs = ", ".join(f"{first}-{second}" for first, second in disulfides)
     if not minimization_succeeded:
-        raise RuntimeError(
+        raise DisulfideNotFormedError(
             f"Energy minimization failed, so the named disulfide pair(s) "
             f"{pairs} were not bonded. No structure is returned; retry "
-            "with another seed or conformation."
+            "with another seed or conformation.",
+            pair=disulfides[0],
+            pairs=disulfides,
         )
     for first, second in disulfides:
         distance = _sg_distance(peptide, first, second)
         if distance is None:
-            raise RuntimeError(
+            raise DisulfideNotFormedError(
                 f"Named disulfide pair {first}-{second} was not bonded: "
                 "an SG atom is missing from the minimized structure. "
-                "No structure is returned."
+                "No structure is returned.",
+                pair=(first, second),
+                pairs=disulfides,
             )
         if not (SSBOND_MIN_SEPARATION <= distance <= SSBOND_BONDED_MAX):
-            raise RuntimeError(
+            raise DisulfideNotFormedError(
                 f"Named disulfide pair {first}-{second} was not bonded: "
                 f"final SG-SG distance is {distance:.2f} A, outside the "
                 f"{SSBOND_MIN_SEPARATION:.1f}-"
                 f"{SSBOND_BONDED_MAX:.1f} A bond range. "
                 "No structure is returned; retry with another seed or "
-                "conformation."
+                "conformation.",
+                pair=(first, second),
+                distance=distance,
+                pairs=disulfides,
             )
 
 
@@ -2631,7 +2638,7 @@ def generate_pdb_content(
     Raises:
         ValueError: If invalid conformation name or structure syntax provided,
             or a named disulfide pair is invalid (InvalidDisulfideError)
-        RuntimeError: If a named disulfide pair was not bonded because
+        DisulfideNotFormedError: If a named disulfide pair was not bonded because
             minimization failed or the pair did not close
 
     EDUCATIONAL NOTE - Why Per-Region Conformations Matter:

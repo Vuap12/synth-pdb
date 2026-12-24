@@ -29,7 +29,11 @@ from synth_pdb.generator import (
     generate_pdb_content,
 )
 from synth_pdb.main import _parse_disulfides, build_parser
-from synth_pdb.physics import EnergyMinimizer, InvalidDisulfideError
+from synth_pdb.physics import (
+    DisulfideNotFormedError,
+    EnergyMinimizer,
+    InvalidDisulfideError,
+)
 
 EGF = "NSDSECPLSHDGYCLHDGVCMYIEALDKYACNCVVGYIGERCQYRDLKWWELR"
 EGF_PAIRS = [(6, 20), (14, 31), (33, 42)]
@@ -493,3 +497,144 @@ def test_capped_d_cysteine_pair_bonds_the_named_residues():
     sg = _sg_positions(pdb)
     distance = float(np.linalg.norm(sg[3] - sg[8]))
     assert 1.9 <= distance <= 2.1, f"pair 3-8 at {distance:.2f} A"
+
+
+class TestRetryUnclosedPairs:
+    """An unclosed named pair retries under --guarantee-valid/--best-of-N.
+
+    The generation call is mocked to raise the dedicated exception, so
+    these run in the quick tier without a minimization.
+    """
+
+    @staticmethod
+    def _valid_pdb() -> str:
+        from synth_pdb.generator import create_atom_line
+
+        return "HEADER    valid\n" + "\n".join(
+            create_atom_line(
+                i + 1,
+                "CA",
+                "GLY",
+                "A",
+                i + 1,
+                3.0 * i,
+                0.0,
+                0.0,
+                "C",
+                alt_loc="",
+                insertion_code="",
+            )
+            for i in range(3)
+        )
+
+    @staticmethod
+    def _unclosed() -> DisulfideNotFormedError:
+        return DisulfideNotFormedError(
+            "Named disulfide pair 6-20 was not bonded: final SG-SG "
+            "distance is 7.50 A, outside the 1.8-2.5 A bond range.",
+            pair=(6, 20),
+            distance=7.5,
+            pairs=[(6, 20)],
+        )
+
+    def _run_cli(self, monkeypatch, tmp_path, side_effect, extra_args):
+        from unittest.mock import patch
+
+        from synth_pdb import main as main_module
+
+        monkeypatch.chdir(tmp_path)
+        argv = [
+            "synth_pdb",
+            "--length",
+            "3",
+            "--seed",
+            "1",
+            "--output",
+            "out.pdb",
+            *extra_args,
+        ]
+        with (
+            patch.object(main_module, "generate_pdb_content", side_effect=side_effect) as gen,
+            patch("sys.argv", argv),
+            # A real sys.exit raises; the mock must too, or the loop
+            # would carry on past the exit the CLI asked for.
+            patch("sys.exit", side_effect=SystemExit) as exit_mock,
+        ):
+            try:
+                main_module.main()
+            except SystemExit:
+                pass
+        return gen, exit_mock
+
+    def test_not_formed_error_is_a_runtime_error_with_pair_and_distance(self):
+        assert issubclass(DisulfideNotFormedError, RuntimeError)
+        structure = _capped_structure()
+        sg_index = next(
+            i
+            for i in range(structure.array_length())
+            if structure.res_id[i] == 5 and structure.atom_name[i] == "SG"
+        )
+        structure.coord[sg_index] = (7.5, 0.0, 0.0)
+        with pytest.raises(DisulfideNotFormedError) as caught:
+            _require_named_disulfides_formed(structure, [(3, 5)], True)
+        assert caught.value.pair == (3, 5)
+        assert caught.value.distance == pytest.approx(7.5)
+
+    def test_guarantee_valid_moves_to_the_next_attempt(self, monkeypatch, tmp_path, caplog):
+        import logging
+
+        caplog.set_level(logging.INFO)
+        gen, exit_mock = self._run_cli(
+            monkeypatch,
+            tmp_path,
+            [self._unclosed(), self._valid_pdb()],
+            ["--guarantee-valid", "--max-attempts", "3"],
+        )
+        assert gen.call_count == 2
+        exit_mock.assert_not_called()
+        assert "pair 6-20 did not close" in caplog.text
+        assert "7.50" in caplog.text
+
+    def test_best_of_n_excludes_the_unclosed_attempt(self, monkeypatch, tmp_path, caplog):
+        import logging
+
+        caplog.set_level(logging.INFO)
+        gen, exit_mock = self._run_cli(
+            monkeypatch,
+            tmp_path,
+            [self._unclosed(), self._valid_pdb(), self._valid_pdb()],
+            ["--best-of-N", "3"],
+        )
+        assert gen.call_count == 3
+        exit_mock.assert_not_called()
+        assert "excluded" in caplog.text
+
+    def test_guarantee_valid_fails_only_when_every_attempt_fails(self, monkeypatch, tmp_path):
+        gen, exit_mock = self._run_cli(
+            monkeypatch,
+            tmp_path,
+            [self._unclosed(), self._unclosed()],
+            ["--guarantee-valid", "--max-attempts", "2"],
+        )
+        assert gen.call_count == 2
+        exit_mock.assert_called_once_with(1)
+
+    def test_invalid_pair_exits_on_the_first_attempt(self, monkeypatch, tmp_path):
+        gen, exit_mock = self._run_cli(
+            monkeypatch,
+            tmp_path,
+            [
+                InvalidDisulfideError(
+                    "Invalid disulfide pair 1-6: residue 1 is ASN, not cysteine."
+                ),
+                self._valid_pdb(),
+            ],
+            ["--guarantee-valid", "--max-attempts", "3"],
+        )
+        assert gen.call_count == 1
+        exit_mock.assert_called_once_with(1)
+
+    def test_single_generation_still_exits_on_an_unclosed_pair(self, monkeypatch, tmp_path):
+        gen, exit_mock = self._run_cli(monkeypatch, tmp_path, [self._unclosed()], [])
+        assert gen.call_count == 1
+        exit_mock.assert_called_once_with(1)
