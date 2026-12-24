@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- --format now follows the --output extension. --output x.cif without --format writes mmCIF instead of PDB text in a .cif file (likewise .bcif/.pdb); with neither, the default stays pdb. An explicit --format that contradicts the extension is an error rather than silently writing the wrong format (#93).
+
 ### Changed
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to
