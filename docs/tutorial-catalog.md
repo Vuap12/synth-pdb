@@ -6,6 +6,16 @@ Every interactive notebook, with difficulty, time and a one-click Colab link, pl
     This material previously lived in the repository README, which is now a
     short landing page. The content is unchanged apart from link updates.
 
+## Start here
+
+Three short walkthroughs, one per audience, each verified against synth-pdb 2.6.0:
+
+| Walkthrough | For | Time |
+| :--- | :--- | :---: |
+| [Test your structure code against known geometry](tutorials/test-structure-code.md) | Developers of structure software | 15 min |
+| [Build an ML benchmark with a difficulty dial](tutorials/ml-benchmark.md) | ML researchers | 15 min |
+| [Classroom exercise: what makes a helix a helix?](tutorials/classroom-helix-vs-strand.md) | Instructors (browser only) | 45–50 min |
+
 ## 📚 Interactive Tutorials
 
 ### Prerequisites

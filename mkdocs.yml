@@ -67,6 +67,10 @@ nav:
     - Technical Notes: technical_notes.md
   - Tutorials:
     - Catalog & Learning Paths: tutorial-catalog.md
+    - Start Here:
+      - Test Your Structure Code: tutorials/test-structure-code.md
+      - ML Benchmark with a Difficulty Dial: tutorials/ml-benchmark.md
+      - "Classroom Exercise: Helix vs Strand": tutorials/classroom-helix-vs-strand.md
     - Interactive Tutorials:
       - IDP Conformational Ensembles: tutorials/idp_ensemble_validation.ipynb
       - AlphaFold Confidence vs NMR S²: tutorials/alphafold_vs_nmr_dynamics.ipynb

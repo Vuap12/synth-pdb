@@ -1221,6 +1221,21 @@ def _is_ramachandran_outlier(
     return status == "Outlier"
 
 
+def _predict_backbone_atoms(
+    prev_c: np.ndarray, n: np.ndarray, ca: np.ndarray, phi: float, psi: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Return where (phi, psi) put C(i), O(i), N(i+1) and CA(i+1).
+
+    O(i) lies in the peptide plane opposite N(i+1), so its N-CA-C-O dihedral is
+    psi + 180. The peptide bond is trans.
+    """
+    c = _place_atom_with_dihedral(prev_c, n, ca, BOND_LENGTH_CA_C, ANGLE_N_CA_C, phi)
+    o = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_O, ANGLE_CA_C_O, psi + 180.0)
+    next_n = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_N, ANGLE_CA_C_N, psi)
+    next_ca = _place_atom_with_dihedral(ca, c, next_n, BOND_LENGTH_N_CA, ANGLE_C_N_CA, OMEGA_TRANS)
+    return c, o, next_n, next_ca
+
+
 def _avoid_backbone_crossing(
     prev_c: np.ndarray,
     n: np.ndarray,
@@ -1281,15 +1296,10 @@ def _avoid_backbone_crossing(
         """Smallest margin, in A, by which these angles keep clear of the chain.
 
         Negative means some predicted atom is closer than its limit. The atoms are
-        placed exactly as the walk will place them: C(i) from phi, O(i) in the
-        peptide plane, N(i+1) from psi and CA(i+1) from a trans peptide bond.
+        placed where the finished structure will have them. (The walk itself writes
+        a provisional O, which is rebuilt later.)
         """
-        c = _place_atom_with_dihedral(prev_c, n, ca, BOND_LENGTH_CA_C, ANGLE_N_CA_C, phi)
-        o = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_O, ANGLE_CA_C_O, 180.0)
-        next_n = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_N, ANGLE_CA_C_N, psi)
-        next_ca = _place_atom_with_dihedral(
-            ca, c, next_n, BOND_LENGTH_N_CA, ANGLE_C_N_CA, OMEGA_TRANS
-        )
+        c, o, next_n, next_ca = _predict_backbone_atoms(prev_c, n, ca, phi, psi)
         cb = _ideal_cb(c, n, ca) if own_cb else ca
         new = np.array([c, o, cb, next_n, next_ca])
         gaps = np.linalg.norm(heavy[None] - new[:, None], axis=2) - limits

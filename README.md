@@ -25,6 +25,7 @@ benchmarks.**
 
 - **Known ground truth.** Every structure comes from parameters you chose. With `--seed`,
   the same command and version give the same file, and each PDB header records both.
+  The header also has today's date; set `SOURCE_DATE_EPOCH` to fix it.
 - **Fine-grained control.** Set the sequence, per-region secondary structure (helix, strand,
   PPII, β-turns), D-amino acids, head-to-tail cyclization, disulfides, metal sites and
   phosphorylation.
@@ -115,10 +116,10 @@ module.
 
 | If you are… | synth-pdb gives you… | Start here |
 | --- | --- | --- |
-| **Writing or testing structural-biology software** | Small, deterministic PDB/mmCIF/NEF fixtures with known properties and deliberate defects, plus ready-made pytest fixtures | [Testing guide](https://elkins-lab.github.io/synth-pdb/guides/testing/) |
-| **Training or benchmarking ML models** | Bulk datasets, hard decoys, contact maps, distograms and zero-copy tensors | [ML guide](https://elkins-lab.github.io/synth-pdb/guides/ml-researchers/) |
+| **Writing or testing structural-biology software** | Small, deterministic PDB/mmCIF/NEF fixtures with known properties and deliberate defects, plus ready-made pytest fixtures | [Tutorial](https://elkins-lab.github.io/synth-pdb/tutorials/test-structure-code/), [testing guide](https://elkins-lab.github.io/synth-pdb/guides/testing/) |
+| **Training or benchmarking ML models** | Bulk datasets, hard decoys, contact maps, distograms and zero-copy tensors | [Tutorial](https://elkins-lab.github.io/synth-pdb/tutorials/ml-benchmark/), [ML guide](https://elkins-lab.github.io/synth-pdb/guides/ml-researchers/) |
 | **An NMR spectroscopist** | Synthetic NOEs, shifts, couplings, RDCs and relaxation for pipeline validation | [NMR guide](https://elkins-lab.github.io/synth-pdb/guides/nmr-spectroscopists/) |
-| **Teaching structural biology** | Colab notebooks where students build, break and measure structures | [Tutorial catalog](https://elkins-lab.github.io/synth-pdb/tutorial-catalog/) |
+| **Teaching structural biology** | A browser-only classroom exercise, and Colab notebooks where students build, break and measure structures | [Classroom exercise](https://elkins-lab.github.io/synth-pdb/tutorials/classroom-helix-vs-strand/), [tutorial catalog](https://elkins-lab.github.io/synth-pdb/tutorial-catalog/) |
 
 ## Interactive tutorials
 

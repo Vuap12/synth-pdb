@@ -249,10 +249,11 @@ class TestGalleryExamples:
             "--gen-relax",
             # Seeded so the run time is predictable and all three disulfides form:
             # cysteine pairs are only bonded when they start within 18 A, which a
-            # random-coil start allows for roughly one seed in six. Seed 41 took
-            # about 2 min locally.
+            # random-coil start allows for roughly one seed in six. Seed 43 took
+            # about 2 min locally. (It was 41, whose coil changed with the
+            # corrected carbonyl look-ahead and now forms only two bonds.)
             "--seed",
-            "41",
+            "43",
             "--output",
             str(output_file),
         ]

@@ -188,6 +188,8 @@ REMARK 3  Command: synth-pdb --length 10 --validate ...
 
 The **REMARK 3** records store the synth-pdb version and the exact command line used, for
 **reproducibility**: re-running that command with the same version reproduces the file.
+Only the date in the `HEADER` record changes from day to day; set the
+`SOURCE_DATE_EPOCH` environment variable (seconds since 1970, UTC) to fix it.
 
 Sequence-composition heuristics (for example, an odd number of cysteines) are reported as
 informational notes and do not count as violations.

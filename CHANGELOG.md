@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`SOURCE_DATE_EPOCH` sets the date in the PDB `HEADER` record,** so seeded files
+  are identical on different days. An invalid value is ignored with a warning.
+
+### Changed
+- Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
+  experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to
+  `tests/data/experimental/`, and `publish.sh` moved to
+  `scripts/check_release_build.sh`. The `setup.py` shim and the `requirements.txt`
+  that only ran `pip install -e .[dev]` were removed; install with
+  `pip install -e ".[dev]"`.
 ### Fixed
 - A named disulfide pair that does not close during minimization no longer
   ends a `--guarantee-valid` or `--best-of-N` run on the first attempt: the
@@ -16,14 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RuntimeError`, carrying the pair and distance) so it can be told apart
   from `InvalidDisulfideError`, which still exits immediately because no
   seed can fix an invalid pair. (#75)
-
-### Changed
-- Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
-  experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to
-  `tests/data/experimental/`, and `publish.sh` moved to
-  `scripts/check_release_build.sh`. The `setup.py` shim and the `requirements.txt`
-  that only ran `pip install -e .[dev]` were removed; install with
-  `pip install -e ".[dev]"`.
+- **Random coils avoid the real carbonyl oxygen.** The check that keeps a coil
+  from crossing itself predicted each O at a fixed N-CA-C-O dihedral of 180
+  degrees instead of psi + 180, up to about 2 A from where it ends up. The same
+  seed can give a different random coil from 2.6.0.
 
 ## [2.6.0] - 2026-12-22
 

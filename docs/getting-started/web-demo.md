@@ -31,6 +31,10 @@ Energy minimization and cyclic peptides need [OpenMM](https://openmm.org). The d
 requirements include it; if it isn't installed, those options are switched off. Sequences
 are limited to 200 residues to keep a shared server responsive.
 
+## Teaching with it
+
+The [classroom exercise](../tutorials/classroom-helix-vs-strand.md) is a 45-minute lesson plan built on the demo, with an answer key that matches what students see.
+
 ## Run it locally
 
 From a clone of the repository:
