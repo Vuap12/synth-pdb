@@ -354,7 +354,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=_parse_disulfides,
         default=None,
         metavar="PAIRS",
-        help="Name the cysteine pairs to bond during minimization, as comma-separated residue pairs, for example 6-20,14-31,33-42. Named pairs are bonded whatever their starting distance. Implies --minimize. Without this option, pairs are detected automatically by sulfur proximity.",
+        help="Name the cysteine pairs to bond during minimization, as comma-separated residue pairs, for example 6-20,14-31,33-42. Named pairs are bonded whatever their starting distance. Implies --minimize. Without this option, pairs are detected automatically by sulfur proximity. If a named pair does not close, a single run fails; under `--guarantee-valid` or `--best-of-N` that attempt is excluded and the next seed is tried.",
     )
     parser.add_argument(
         "--forcefield",
