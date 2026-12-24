@@ -66,7 +66,7 @@ A complete list of what synth-pdb can generate, validate and export.
 
 📝 **Reproducibility**
 - synth-pdb version and exact command line stored in the PDB header (REMARK 3 records)
-- Timestamps in generated filenames and headers
+- `SOURCE_DATE_EPOCH` pins the PDB `HEADER` date, so seeded output is byte-identical across days and timezones
 
 ## 🔬 Experimental Incubator
 

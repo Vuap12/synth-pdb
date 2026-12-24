@@ -4,19 +4,68 @@ This module centralizes PDB header/footer generation and content manipulation
 to avoid code duplication across the codebase.
 """
 
-from datetime import datetime
+import logging
+import os
+from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
+
+# Fixed English month abbreviations: strftime("%b") follows the process
+# locale, which would make the HEADER date depend on the machine as well
+# as the day.
+_MONTH_ABBREVIATIONS = (
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC",
+)
+
+
+def _format_pdb_date(moment: datetime) -> str:
+    """Format a datetime as a PDB HEADER date (DD-MON-YY)."""
+    return f"{moment.day:02d}-{_MONTH_ABBREVIATIONS[moment.month - 1]}-{moment.year % 100:02d}"
 
 
 def get_current_date_pdb_format() -> str:
-    """Returns the current date formatted for PDB HEADER record (DD-MON-YY).
+    """Returns the date for the PDB HEADER record, formatted DD-MON-YY.
+
+    The date is the current local date, unless the ``SOURCE_DATE_EPOCH``
+    environment variable is set (the reproducible-builds convention:
+    seconds since the Unix epoch). With it set, the HEADER date is that
+    instant in UTC, so the same seeded command produces a byte-identical
+    file on any day, in any timezone. An invalid value (not a
+    non-negative integer, or out of range) is ignored with a warning and
+    the current date is used instead.
 
     Returns:
         str: Date string in PDB format (e.g., "21-JAN-26")
 
     """
-    now = datetime.now()
-    month_abbr = now.strftime("%b").upper()
-    return f"{now.day:02d}-{month_abbr}-{now.year % 100:02d}"
+    source_date_epoch = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    if source_date_epoch:
+        try:
+            epoch_seconds = int(source_date_epoch)
+            if epoch_seconds < 0:
+                raise ValueError("SOURCE_DATE_EPOCH must not be negative")
+            moment = datetime.fromtimestamp(epoch_seconds, tz=timezone.utc)
+        except (ValueError, OverflowError, OSError) as exc:
+            logger.warning(
+                "Ignoring invalid SOURCE_DATE_EPOCH %r (%s); "
+                "the PDB HEADER date will be today's date.",
+                source_date_epoch,
+                exc,
+            )
+        else:
+            return _format_pdb_date(moment)
+    return _format_pdb_date(datetime.now())
 
 
 def extract_atomic_content(full_pdb_content: str) -> str:

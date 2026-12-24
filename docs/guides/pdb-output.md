@@ -188,6 +188,18 @@ REMARK 3  Command: synth-pdb --length 10 --validate ...
 
 The **REMARK 3** records store the synth-pdb version and the exact command line used, for
 **reproducibility**: re-running that command with the same version reproduces the file.
+The one field that otherwise changes between runs is the `HEADER` date, which is the
+generation date. Set the [`SOURCE_DATE_EPOCH`](https://reproducible-builds.org/specs/source-date-epoch/)
+environment variable (seconds since the Unix epoch) to pin it, and seeded output becomes
+byte-identical on any day, in any timezone:
+
+```bash
+SOURCE_DATE_EPOCH=1700000000 synth-pdb --sequence ACDEFG --seed 7 --output peptide.pdb
+# HEADER    PEPTIDE           14-NOV-23
+```
+
+An invalid `SOURCE_DATE_EPOCH` value is ignored with a warning and the current date is
+used instead.
 
 Sequence-composition heuristics (for example, an odd number of cysteines) are reported as
 informational notes and do not count as violations.

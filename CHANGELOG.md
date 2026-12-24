@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`SOURCE_DATE_EPOCH` pins the PDB `HEADER` date.** The header date was
+  always the generation date, so the same seeded command produced a
+  different file on a different day, despite the reproducibility the
+  REMARK 3 provenance records promise. Following the reproducible-builds
+  convention, setting `SOURCE_DATE_EPOCH` (seconds since the Unix epoch)
+  makes the `HEADER` date that instant in UTC, so seeded output is
+  byte-identical across days and timezones. An invalid value is ignored
+  with a warning and the current date is used. The month abbreviation is
+  now fixed English rather than locale-dependent.
+
 ### Changed
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to
