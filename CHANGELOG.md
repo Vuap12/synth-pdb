@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Importing `synth_pdb` no longer imports its heavy dependencies.**
+  The package `__init__` eagerly imported the generator, validator,
+  physics and MSA modules, so any `import synth_pdb` -- including code
+  that only wanted `synth_pdb.data` or `synth_pdb.pdb_utils` -- pulled
+  in biotite, numpy, synth-nmr and OpenMM. The public names
+  (`PeptideGenerator`, `PeptideResult`, `BatchedGenerator`,
+  `PDBValidator`, `EnergyMinimizer`, `CoevolutionModel`,
+  `MetropolisHastingsSampler`, `generate_msa`) are now resolved lazily
+  on first access via PEP 562 `__getattr__`, cached on the package, and
+  listed in `__all__`/`__dir__`; `TYPE_CHECKING` imports keep type
+  checkers and IDEs seeing the same API. `from synth_pdb import
+  PeptideGenerator` behaves as before, it just pays for the import only
+  when the name is used. One visible difference: a missing or broken
+  heavy dependency now surfaces when a public name is first accessed,
+  not at `import synth_pdb` time.
+
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to
   `tests/data/experimental/`, and `publish.sh` moved to
