@@ -237,7 +237,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         choices=["pdb", "cif", "bcif"],
-        help="Output file format (pdb, cif, bcif). Default: inferred from the --output extension, else pdb.",
+        help="Output file format (pdb, cif, bcif). If omitted, inferred from the --output extension, else pdb; an explicit --format contradicting the extension is an error.",
     )
     parser.add_argument(
         "--log-level",
