@@ -25,6 +25,27 @@ from .viewer import view_structure_in_browser
 # Get a logger for this module
 logger = logging.getLogger(__name__)
 
+_FORMAT_BY_EXTENSION = {".pdb": "pdb", ".cif": "cif", ".bcif": "bcif"}
+
+
+def resolve_output_format(fmt: str | None, output: str | None) -> str:
+    """Pick the output format, honouring the --output extension.
+
+    An explicit --format that contradicts a recognised extension is an
+    error, so a .cif file never silently contains PDB text (#93).
+    """
+    ext_format = None
+    if output:
+        ext_format = _FORMAT_BY_EXTENSION.get(os.path.splitext(output)[1].lower())
+    if fmt is None:
+        return ext_format or "pdb"
+    if ext_format is not None and ext_format != fmt:
+        raise ValueError(
+            f"--format {fmt} contradicts the extension of --output {output!r} "
+            f"(which implies {ext_format}); drop one of them"
+        )
+    return fmt
+
 
 def _create_docking_prep(forcefield: str) -> Any:
     """Create docking preparation helpers only when that feature is requested."""
@@ -214,9 +235,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--format",
         type=str,
-        default="pdb",
+        default=None,
         choices=["pdb", "cif", "bcif"],
-        help="Output file format (pdb, cif, bcif). Default: pdb.",
+        help="Output file format (pdb, cif, bcif). Default: inferred from the --output extension, else pdb.",
     )
     parser.add_argument(
         "--log-level",
@@ -888,6 +909,11 @@ def main() -> None:
 
     if args.prompt:
         logger.info("Successfully translated prompt into command-line arguments.")
+
+    try:
+        args.format = resolve_output_format(args.format, args.output)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     logger.info("Starting PDB file generation process.")
     logger.debug(
