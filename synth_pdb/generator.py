@@ -1278,7 +1278,11 @@ def _avoid_backbone_crossing(
         peptide plane, N(i+1) from psi and CA(i+1) from a trans peptide bond.
         """
         c = _place_atom_with_dihedral(prev_c, n, ca, BOND_LENGTH_CA_C, ANGLE_N_CA_C, phi)
-        o = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_O, ANGLE_CA_C_O, 180.0)
+        # The carbonyl O ends up in the peptide plane, opposite N(i+1):
+        # N(i+1) sits at dihedral psi about CA-C, so O sits at psi + 180.
+        # A fixed 180 predicted an oxygen up to ~0.85 A from the written
+        # one (for helical psi), so clearance was checked in the wrong place.
+        o = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_O, ANGLE_CA_C_O, psi + 180.0)
         next_n = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_N, ANGLE_CA_C_N, psi)
         next_ca = _place_atom_with_dihedral(
             ca, c, next_n, BOND_LENGTH_N_CA, ANGLE_C_N_CA, OMEGA_TRANS

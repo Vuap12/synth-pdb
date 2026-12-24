@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Upgrade notes
+- **Some seeded random coils change.** The self-avoiding coil look-ahead
+  predicted the carbonyl oxygen at a fixed N-CA-C-O dihedral of 180°
+  instead of psi + 180°, where the oxygen is actually written (in the
+  peptide plane, opposite the next nitrogen). Clearance was therefore
+  checked up to ~0.85 Å from the real oxygen, so a coil could keep
+  angles whose oxygen lands on the chain, or redraw angles that were
+  clear. Coils whose redraw decisions change now produce different
+  coordinates for the same seed; other conformations are untouched.
+
+### Fixed
+- **Coil look-ahead carbonyl oxygen** is now predicted at dihedral
+  psi + 180 in `_avoid_backbone_crossing`, matching the peptide-plane
+  placement applied to the finished chain.
+
 ### Changed
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to
