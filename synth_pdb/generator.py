@@ -65,7 +65,9 @@ from .data import (
     BOND_LENGTH_CA_C,
     BOND_LENGTH_N_CA,
     BOND_LENGTH_N_H,
+    D_TO_L_MAPPING,
     L_TO_D_MAPPING,
+    LEGACY_D_CODES,
     NON_STANDARD_RESIDUES,
     ONE_TO_THREE_LETTER_CODE,
     RAMACHANDRAN_PRESETS,
@@ -694,7 +696,8 @@ def _get_sequence(
             # EDUCATIONAL NOTE - Polyglot Input Handling:
             # We support both string-based (1-letter/3-letter) and list-based inputs.
             # Structured lists are typically produced by internal random walk generators.
-            return [str(s).upper() for s in user_sequence_str]
+            names = [str(s).upper() for s in user_sequence_str]
+            return [LEGACY_D_CODES.get(name, name) for name in names]
 
         user_sequence_str_upper = user_sequence_str.upper()
         if "-" in user_sequence_str_upper:
@@ -743,6 +746,7 @@ def _get_sequence(
             # Final validation and cleanup
             final_sequence = []
             for aa in amino_acids:
+                aa = LEGACY_D_CODES.get(aa, aa)
                 # Normalize D- moieties to 'D-ALA' format
                 if aa.startswith("D") and not aa.startswith("D-") and len(aa) == 4:
                     base_aa = aa[1:]
@@ -755,6 +759,8 @@ def _get_sequence(
                 final_sequence.append(aa)
 
             return final_sequence
+        elif user_sequence_str_upper in LEGACY_D_CODES:
+            return [LEGACY_D_CODES[user_sequence_str_upper]]
         elif len(user_sequence_str_upper) == 3 and user_sequence_str_upper in ALL_VALID_AMINO_ACIDS:
             # It's a single 3-letter amino acid code
             return [user_sequence_str_upper]
@@ -1214,6 +1220,21 @@ def _is_ramachandran_outlier(
     return status == "Outlier"
 
 
+def _predict_backbone_atoms(
+    prev_c: np.ndarray, n: np.ndarray, ca: np.ndarray, phi: float, psi: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Return where (phi, psi) put C(i), O(i), N(i+1) and CA(i+1).
+
+    O(i) lies in the peptide plane opposite N(i+1), so its N-CA-C-O dihedral is
+    psi + 180. The peptide bond is trans.
+    """
+    c = _place_atom_with_dihedral(prev_c, n, ca, BOND_LENGTH_CA_C, ANGLE_N_CA_C, phi)
+    o = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_O, ANGLE_CA_C_O, psi + 180.0)
+    next_n = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_N, ANGLE_CA_C_N, psi)
+    next_ca = _place_atom_with_dihedral(ca, c, next_n, BOND_LENGTH_N_CA, ANGLE_C_N_CA, OMEGA_TRANS)
+    return c, o, next_n, next_ca
+
+
 def _avoid_backbone_crossing(
     prev_c: np.ndarray,
     n: np.ndarray,
@@ -1274,15 +1295,10 @@ def _avoid_backbone_crossing(
         """Smallest margin, in A, by which these angles keep clear of the chain.
 
         Negative means some predicted atom is closer than its limit. The atoms are
-        placed exactly as the walk will place them: C(i) from phi, O(i) in the
-        peptide plane, N(i+1) from psi and CA(i+1) from a trans peptide bond.
+        placed where the finished structure will have them. (The walk itself writes
+        a provisional O, which is rebuilt later.)
         """
-        c = _place_atom_with_dihedral(prev_c, n, ca, BOND_LENGTH_CA_C, ANGLE_N_CA_C, phi)
-        o = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_O, ANGLE_CA_C_O, 180.0)
-        next_n = _place_atom_with_dihedral(n, ca, c, BOND_LENGTH_C_N, ANGLE_CA_C_N, psi)
-        next_ca = _place_atom_with_dihedral(
-            ca, c, next_n, BOND_LENGTH_N_CA, ANGLE_C_N_CA, OMEGA_TRANS
-        )
+        c, o, next_n, next_ca = _predict_backbone_atoms(prev_c, n, ca, phi, psi)
         cb = _ideal_cb(c, n, ca) if own_cb else ca
         new = np.array([c, o, cb, next_n, next_ca])
         gaps = np.linalg.norm(heavy[None] - new[:, None], axis=2) - limits
@@ -1682,9 +1698,8 @@ def _build_peptide_chains(
                 template_res_name = res_name
                 if res_name in ["HID", "HIE", "HIP"]:
                     template_res_name = "HIS"
-                elif res_name in L_TO_D_MAPPING.values():
-                    d_to_l = {v: k for k, v in L_TO_D_MAPPING.items()}
-                    template_res_name = d_to_l[res_name]
+                elif res_name in D_TO_L_MAPPING:
+                    template_res_name = D_TO_L_MAPPING[res_name]
 
                 # DATA INTEGRITY - Template Caching:
                 # Fetching residue templates via struc.info.residue() is expensive.

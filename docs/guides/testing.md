@@ -8,6 +8,8 @@ synth-pdb ships a pytest plugin. Once synth-pdb is installed in the environment 
 pip install synth-pdb
 ```
 
+For a worked example that tests an analysis module against textbook geometry, see the tutorial [Test your structure code against known geometry](../tutorials/test-structure-code.md).
+
 ## Fixtures
 
 | Fixture | What you get |

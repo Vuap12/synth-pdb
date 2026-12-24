@@ -161,6 +161,8 @@ from typing import Any, cast
 import numpy as np
 import synth_nmr.rdc as _rdc
 
+from .data import D_TO_L_MAPPING
+
 # -- LOGGING CONFIGURATION ---------------------------------------------------
 # We use a dedicated logger for the RDC module to allow for granular
 # debugging of spectroscopic calculations. This follows the standard
@@ -218,25 +220,7 @@ logger = logging.getLogger(__name__)
 # 15. Science: This mapping is a standard first-order approximation in NMR.
 _PARENT_MAP: dict[str, str] = {
     # D-Amino Acids (Mapping L-parent for vector isotopes/lookup)
-    "DAL": "ALA",
-    "DAR": "ARG",
-    "DAN": "ASN",
-    "DAS": "ASP",
-    "DCY": "CYS",
-    "DGL": "GLU",
-    "DGN": "GLN",
-    "DHI": "HIS",
-    "DIL": "ILE",
-    "DLE": "LEU",
-    "DLY": "LYS",
-    "DME": "MET",
-    "DPH": "PHE",
-    "DPR": "PRO",
-    "DSE": "SER",
-    "DTH": "THR",
-    "DTR": "TRP",
-    "DTY": "TYR",
-    "DVA": "VAL",
+    **D_TO_L_MAPPING,
     # PTMs (Mapping parent type to capture backbone secondary structure effects)
     "SEP": "SER",
     "TPO": "THR",

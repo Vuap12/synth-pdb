@@ -7,14 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Upgrade notes
-- **A `--format` that contradicts the `--output` extension is now an error.** For
-  example, `--format pdb --output x.cif` used to write PDB text to `x.cif`. Drop
-  `--format`, or change the file name.
-
-### Fixed
-
-- --format now follows the --output extension. --output x.cif without --format writes mmCIF instead of PDB text in a .cif file (likewise .bcif/.pdb); with neither, the default stays pdb. An explicit --format that contradicts the extension is an error rather than silently writing the wrong format (#93).
+### Added
+- **`SOURCE_DATE_EPOCH` sets the date in the PDB `HEADER` record,** so seeded files
+  are identical on different days. An invalid value is ignored with a warning.
 
 ### Changed
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
@@ -23,6 +18,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/check_release_build.sh`. The `setup.py` shim and the `requirements.txt`
   that only ran `pip install -e .[dev]` were removed; install with
   `pip install -e ".[dev]"`.
+### Upgrade notes
+- **A `--format` that contradicts the `--output` extension is now an error.** For
+  example, `--format pdb --output x.cif` used to write PDB text to `x.cif`. Drop
+  `--format`, or change the file name.
+- **Four D-residues have new names in output files.** D-Asn, D-Met, D-Phe and D-Ser
+  are now written as `DSG`, `MED`, `DPN` and `DSN`, their codes in the PDB's
+  Chemical Component Dictionary, instead of `DAN`, `DME`, `DPH` and `DSE`, which
+  name other compounds. Files and sequences with the old codes are still read.
+  This also removes false close contacts between bonded atoms of these residues
+  from validation reports.
+
+### Fixed
+- **Random coils avoid the real carbonyl oxygen.** The check that keeps a coil
+  from crossing itself predicted each O at a fixed N-CA-C-O dihedral of 180
+  degrees instead of psi + 180, up to about 2 A from where it ends up. The same
+  seed can give a different random coil from 2.6.0.
+- **NMR, CD, coupling and MSA files no longer overwrite the structure.** With an
+  `--output` name that does not end in `.pdb`, such as `x.cif`, options like
+  `--gen-nef` and `--gen-couplings` wrote their file over the structure file. They
+  now write `x.nef`, `x_j.csv` and so on, as they do for `x.pdb`.
+- --format now follows the --output extension. --output x.cif without --format writes mmCIF instead of PDB text in a .cif file (likewise .bcif/.pdb); with neither, the default stays pdb. An explicit --format that contradicts the extension is an error rather than silently writing the wrong format (#93).
 
 ## [2.6.0] - 2026-12-22
 

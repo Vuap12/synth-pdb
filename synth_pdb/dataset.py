@@ -15,7 +15,7 @@ import numpy as np
 # Checking synth_pdb/contact.py or similar.
 # Ah, `synth_pdb/contact.py` likely has `calculate_contact_map`.
 from .contact import compute_contact_map
-from .data import ONE_TO_THREE_LETTER_CODE
+from .data import D_TO_L_MAPPING, ONE_TO_THREE_LETTER_CODE
 from .export import export_constraints
 
 # Import internal dependencies
@@ -386,25 +386,7 @@ def _generate_single_sample_npz_task(args: tuple) -> dict[str, Any]:
             "GLH": "GLU",
             "ASH": "ASP",
             "LYN": "LYS",
-            "DAL": "ALA",
-            "DAR": "ARG",
-            "DAN": "ASN",
-            "DAS": "ASP",
-            "DCY": "CYS",
-            "DGL": "GLU",
-            "DGN": "GLN",
-            "DHI": "HIS",
-            "DIL": "ILE",
-            "DLE": "LEU",
-            "DLY": "LYS",
-            "DME": "MET",
-            "DPH": "PHE",
-            "DPR": "PRO",
-            "DSE": "SER",
-            "DTH": "THR",
-            "DTR": "TRP",
-            "DTY": "TYR",
-            "DVA": "VAL",
+            **D_TO_L_MAPPING,
         }
 
         sequence_one_hot = np.zeros((length, n_aas), dtype=np.float32)

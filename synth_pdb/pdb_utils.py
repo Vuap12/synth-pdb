@@ -4,17 +4,52 @@ This module centralizes PDB header/footer generation and content manipulation
 to avoid code duplication across the codebase.
 """
 
-from datetime import datetime
+import logging
+import os
+from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
+
+
+def _source_date_epoch() -> datetime | None:
+    """Return the UTC time set by ``SOURCE_DATE_EPOCH``, or None if unset or invalid.
+
+    ``SOURCE_DATE_EPOCH`` is the reproducible-builds convention for tools that put a
+    date in their output: a whole number of seconds since 1970-01-01 00:00 UTC, used
+    instead of the current time. With it, a seeded command writes the same bytes on
+    every day and in every time zone, so checksums and caches keep working.
+
+    See https://reproducible-builds.org/docs/source-date-epoch/.
+    """
+    value = os.environ.get("SOURCE_DATE_EPOCH")
+    if value is None:
+        return None
+    try:
+        seconds = int(value)
+        if seconds < 0:
+            raise ValueError("negative")
+        # In UTC, because the local date can differ from one machine to the next.
+        return datetime.fromtimestamp(seconds, tz=timezone.utc)
+    except (ValueError, OverflowError, OSError):  # the last two: too large for a date
+        logger.warning(
+            "Ignoring SOURCE_DATE_EPOCH=%r: expected whole seconds since 1970. "
+            "Using the current date.",
+            value,
+        )
+        return None
 
 
 def get_current_date_pdb_format() -> str:
-    """Returns the current date formatted for PDB HEADER record (DD-MON-YY).
+    """Returns the date for the PDB HEADER record (DD-MON-YY).
+
+    This is the current date, unless the ``SOURCE_DATE_EPOCH`` environment
+    variable sets another one.
 
     Returns:
         str: Date string in PDB format (e.g., "21-JAN-26")
 
     """
-    now = datetime.now()
+    now = _source_date_epoch() or datetime.now()
     month_abbr = now.strftime("%b").upper()
     return f"{now.day:02d}-{month_abbr}-{now.year % 100:02d}"
 

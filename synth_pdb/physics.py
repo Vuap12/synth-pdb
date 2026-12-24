@@ -21,6 +21,7 @@ import os
 import numpy as np
 
 from ._logging import DefaultFormat
+from .data import D_TO_L_MAPPING, LEGACY_D_CODES
 
 # Constants
 # SSBOND_CAPTURE_RADIUS determines the maximum distance (in Angstroms) between two Sulfur atoms
@@ -710,7 +711,7 @@ class EnergyMinimizer:
         # human proteins but frequently lack templates for:
         # 1. Phosphorylated residues (SEP, TPO, PTR)
         # 2. Histidine tautomers (HIE, HID) named explicitly in the input.
-        # 3. D-Amino Acids (DAL, DPH, etc.) - These require L-analog templates.
+        # 3. D-Amino Acids (DAL, DPN, etc.) - These require L-analog templates.
         #
         # To prevent "No template found" errors, we surgically rename residues to
         # their standard counterparts BEFORE loading. We preserve the original
@@ -723,25 +724,7 @@ class EnergyMinimizer:
             "HIE": "HIS",
             "HID": "HIS",
             "HIP": "HIS",
-            "DAL": "ALA",
-            "DAR": "ARG",
-            "DAN": "ASN",
-            "DAS": "ASP",
-            "DCY": "CYS",
-            "DGL": "GLU",
-            "DGN": "GLN",
-            "DHI": "HIS",
-            "DIL": "ILE",
-            "DLE": "LEU",
-            "DLY": "LYS",
-            "DME": "MET",
-            "DPH": "PHE",
-            "DPR": "PRO",
-            "DSE": "SER",
-            "DTH": "THR",
-            "DTR": "TRP",
-            "DTY": "TYR",
-            "DVA": "VAL",
+            **D_TO_L_MAPPING,
         }
         ptm_atom_names = ["P", "O1P", "O2P", "O3P"]
 
@@ -762,7 +745,8 @@ class EnergyMinimizer:
             # Pre-populate metadata for restoration
             for res in topology.residues():
                 res_key = (str(res.id).strip(), res.chain.id)
-                original_metadata[res_key] = {"name": res.name, "id": res.id}
+                name = LEGACY_D_CODES.get(res.name, res.name)
+                original_metadata[res_key] = {"name": name, "id": res.id}
 
                 # Rename to standard counterparts in topology object
                 if res.name in ptm_map:
@@ -813,7 +797,8 @@ class EnergyMinimizer:
 
                     if res_key != last_res_key:
                         last_res_key = res_key
-                        original_metadata[res_key] = {"name": res_name, "id": res_id}
+                        name = LEGACY_D_CODES.get(res_name, res_name)
+                        original_metadata[res_key] = {"name": name, "id": res_id}
 
                     res_name_upper = line[17:20].strip().upper()
                     # EDUCATIONAL NOTE - Ion Stripping:

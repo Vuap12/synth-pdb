@@ -2,6 +2,8 @@
 
 synth-pdb is designed as a **high-performance data factory** for training protein AI models. This guide shows you how to leverage its unique capabilities for machine learning workflows.
 
+New here? The tutorial [Build an ML benchmark with a difficulty dial](../tutorials/ml-benchmark.md) builds a labelled three-class task, with torsion noise as the difficulty setting, in under a second.
+
 ## Why Use synth-pdb for ML?
 
 ### 0. **Mathematically Pure [Ground Truth](../science/ground-truth-philosophy.md)** 💎
