@@ -226,9 +226,10 @@ class TestGalleryExamples:
             main()
         assert output_file.exists()
         content = output_file.read_text()
-        # DAL is the code for D-ALA, DSE for D-SER
+        # DAL is the Chemical Component Dictionary code for D-ALA, DSN for D-SER
         assert "DAL" in content
-        assert "DSE" in content
+        assert "DSN" in content
+        assert "DSE" not in content
         assert "GLY" in content
 
     # --- Biological and Advanced Examples ---

@@ -65,6 +65,7 @@ from .data import (
     BOND_LENGTH_CA_C,
     BOND_LENGTH_N_CA,
     BOND_LENGTH_N_H,
+    D_TO_L_MAPPING,
     L_TO_D_MAPPING,
     NON_STANDARD_RESIDUES,
     ONE_TO_THREE_LETTER_CODE,
@@ -1682,9 +1683,8 @@ def _build_peptide_chains(
                 template_res_name = res_name
                 if res_name in ["HID", "HIE", "HIP"]:
                     template_res_name = "HIS"
-                elif res_name in L_TO_D_MAPPING.values():
-                    d_to_l = {v: k for k, v in L_TO_D_MAPPING.items()}
-                    template_res_name = d_to_l[res_name]
+                elif res_name in D_TO_L_MAPPING:
+                    template_res_name = D_TO_L_MAPPING[res_name]
 
                 # DATA INTEGRITY - Template Caching:
                 # Fetching residue templates via struc.info.residue() is expensive.

@@ -263,7 +263,9 @@ class TestReadmeExamples:
             main()
         assert output_file.exists()
         content = output_file.read_text()
-        assert "DPH" in content
+        # DPN is the Chemical Component Dictionary code for D-PHE
+        assert "DPN" in content
+        assert "DPH" not in content
 
     # --- Architectural Protein Examples ---
 

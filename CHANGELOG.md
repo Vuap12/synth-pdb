@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Upgrade notes
+- **Four D-amino acids are now written with their PDB Chemical Component
+  Dictionary codes**: D-asparagine `DAN` → `DSG`, D-methionine `DME` → `MED`,
+  D-phenylalanine `DPH` → `DPN` and D-serine `DSE` → `DSN`. Seeded output
+  containing those residues therefore differs from earlier releases in the
+  residue names (coordinates are unchanged), and downstream tools that
+  matched on the old names need the new ones. Reading is unaffected:
+  synth-pdb still recognises `DAN`, `DME`, `DPH` and `DSE` in structures
+  written by older releases and treats them as the same D-amino acids.
+
+### Fixed
+- **D-amino acid codes** now come from the single `L_TO_D_MAPPING` in
+  `synth_pdb.data`. The chemical-shift, RDC, coupling, dataset, docking and
+  physics modules each restated the D-code table by hand, which is how the
+  non-dictionary codes above survived; they now derive their parent lookups
+  from `D_TO_L_PARENT_MAPPING`, which also carries the legacy aliases.
+  `synth_pdb.data` gains `D_TO_L_MAPPING`, `LEGACY_D_AMINO_ACID_ALIASES`,
+  `D_TO_L_PARENT_MAPPING` and `D_AMINO_ACID_CODES` for readers that need to
+  resolve a residue name from a file.
+
 ### Changed
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to

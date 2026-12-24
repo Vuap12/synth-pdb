@@ -104,3 +104,47 @@ def test_d_amino_acid_restoration_after_minimization(mocker):
     # DAL should be restored in the PDB string
     assert "DAL" in pdb_output
     assert "ALA" not in pdb_output
+
+
+def test_d_amino_acids_use_chemical_component_dictionary_codes():
+    """D-ASN/MET/PHE/SER are written DSG/MED/DPN/DSN, never the legacy codes."""
+    pdb_content = generate_pdb_content(sequence_str="D-ASN-D-MET-D-PHE-D-SER", length=4, seed=1)
+    for canonical in ("DSG", "MED", "DPN", "DSN"):
+        assert f" {canonical} " in pdb_content
+    for legacy in ("DAN", "DME", "DPH", "DSE"):
+        assert f" {legacy} " not in pdb_content
+
+
+def test_legacy_d_amino_acid_codes_are_still_read():
+    """A file written by an older release (DSE for D-SER) validates as D."""
+    pdb_content = generate_pdb_content(sequence_str="D-SER-ALA", length=2, seed=1)
+    assert " DSN " in pdb_content
+    legacy_content = pdb_content.replace(" DSN ", " DSE ")
+
+    validator = PDBValidator(legacy_content)
+    validator.validate_chirality()
+    violations = validator.get_violations()
+    # Recognised as a D-amino acid, so its mirrored chirality is expected
+    # rather than reported as a chirality violation.
+    assert any("DSE" in v and "D-amino acid" in v for v in violations)
+    assert not any("Chirality violation" in v for v in violations)
+
+
+def test_reader_parent_maps_cover_canonical_and_legacy_codes():
+    """Chemical-shift and RDC parent lookups resolve old and new codes alike."""
+    from synth_pdb.chemical_shifts import _PARENT_MAP as shift_parent_map
+    from synth_pdb.rdc import _PARENT_MAP as rdc_parent_map
+
+    expected = {
+        "DSG": "ASN",
+        "DAN": "ASN",
+        "MED": "MET",
+        "DME": "MET",
+        "DPN": "PHE",
+        "DPH": "PHE",
+        "DSN": "SER",
+        "DSE": "SER",
+    }
+    for code, parent in expected.items():
+        assert shift_parent_map[code] == parent
+        assert rdc_parent_map[code] == parent

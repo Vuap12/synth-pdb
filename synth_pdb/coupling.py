@@ -20,6 +20,8 @@ import numpy as np
 import synth_nmr.j_coupling as _j
 from synth_nmr.structure_utils import get_residue_info
 
+from .data import D_AMINO_ACID_CODES
+
 calculate_hn_ha_coupling = _j.calculate_hn_ha_coupling_from_phi
 
 
@@ -89,27 +91,8 @@ def predict_couplings_from_structure(
     # We maintain an exhaustive list of D-amino acids (the D-stereoisomers).
     # This allows us to intercept them and perform the requisite stereochemical
     # inversion on their backbone phi angles before evaluating Karplus.
-    d_amino_acids = {
-        "DAL",
-        "DAR",
-        "DAN",
-        "DAS",
-        "DCY",
-        "DGL",
-        "DGN",
-        "DHI",
-        "DIL",
-        "DLE",
-        "DLY",
-        "DME",
-        "DPH",
-        "DPR",
-        "DSE",
-        "DTH",
-        "DTR",
-        "DTY",
-        "DVA",
-    }
+    # Canonical D codes plus the legacy aliases older releases wrote.
+    d_amino_acids = D_AMINO_ACID_CODES
 
     # -- 3. PRE-CALCULATING STRUCTURAL ANGLES ---------------------------------
     # We extract the entire array of backbone phi dihedrals from the structure.

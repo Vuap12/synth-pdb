@@ -65,11 +65,16 @@ STANDARD_AMINO_ACIDS: list[str] = [
 #    For example, a "D-Proline" can induce a different type of beta-turn
 #    that is energetically impossible for L-Proline.
 #
-# These 3-letter codes are standardized in the PDB (e.g., DAL for D-Alanine).
+# These 3-letter codes are the PDB Chemical Component Dictionary names
+# (e.g., DAL for D-alanine). Most start with "D", but a few do not follow
+# that pattern: D-asparagine is DSG, D-methionine is MED, D-phenylalanine
+# is DPN and D-serine is DSN. This mapping is the single source of truth
+# for D-amino acid codes; derive any reverse or parent lookup from it
+# rather than restating the codes elsewhere.
 L_TO_D_MAPPING: dict[str, str] = {
     "ALA": "DAL",
     "ARG": "DAR",
-    "ASN": "DAN",
+    "ASN": "DSG",
     "ASP": "DAS",
     "CYS": "DCY",
     "GLU": "DGL",
@@ -78,16 +83,44 @@ L_TO_D_MAPPING: dict[str, str] = {
     "ILE": "DIL",
     "LEU": "DLE",
     "LYS": "DLY",
-    "MET": "DME",
-    "PHE": "DPH",
+    "MET": "MED",
+    "PHE": "DPN",
     "PRO": "DPR",
-    "SER": "DSE",
+    "SER": "DSN",
     "THR": "DTH",
     "TRP": "DTR",
     "TYR": "DTY",
     "VAL": "DVA",
 }
 D_AMINO_ACIDS: list[str] = list(L_TO_D_MAPPING.values())
+
+# Reverse lookup: canonical D code -> L parent code.
+D_TO_L_MAPPING: dict[str, str] = {d_code: l_code for l_code, d_code in L_TO_D_MAPPING.items()}
+
+# Codes synth-pdb wrote for these residues before the Chemical Component
+# Dictionary names above were adopted. They are never written any more,
+# but files produced by older releases still carry them, so every reader
+# must keep recognising them as the same D-amino acids.
+LEGACY_D_AMINO_ACID_ALIASES: dict[str, str] = {
+    "DAN": "DSG",  # D-asparagine
+    "DME": "MED",  # D-methionine
+    "DPH": "DPN",  # D-phenylalanine
+    "DSE": "DSN",  # D-serine
+}
+
+# D code -> L parent code for reading structures: the canonical codes
+# plus the legacy aliases, so old and new files resolve identically.
+D_TO_L_PARENT_MAPPING: dict[str, str] = {
+    **D_TO_L_MAPPING,
+    **{
+        legacy: D_TO_L_MAPPING[canonical]
+        for legacy, canonical in LEGACY_D_AMINO_ACID_ALIASES.items()
+    },
+}
+
+# Every residue name that denotes a D-amino acid when reading a structure,
+# canonical or legacy. Writers must use D_AMINO_ACIDS instead.
+D_AMINO_ACID_CODES: frozenset[str] = frozenset(D_TO_L_PARENT_MAPPING)
 
 # Post-Translational Modifications
 MODIFIED_AMINO_ACIDS: list[str] = [

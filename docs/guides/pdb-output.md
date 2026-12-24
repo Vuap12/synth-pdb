@@ -48,7 +48,7 @@ The preferred shape of a side chain strongly depends on the shape of the backbon
 *   **Protease Resistance**: Most enzymes that degrade proteins (proteases) are "evolutionarily locked" to only recognize L-amino acids. By replacing a single L-amino acid with a D-amino acid, a peptide can become hundreds of times more stable in human blood.
 *   **Bacterial Cell Walls**: Bacteria uniquely use D-amino acids (like D-Ala and D-Glu) in their cross-linked peptidoglycan cell walls. This is why many antibiotics (like Penicillin) target these non-L structures.
 *   **Non-Natural Foldamers**: D-amino acids allow for the creation of "mirror-image" helices and unique turns (e.g., Beta-turns involving D-Pro) that are impossible with standard biology.
-**Implementation**: **synth-pdb** mirrors sidechain coordinates across the N-CA-C backbone plane and uses standard PDB 3-letter codes (e.g., `DAL`, `DPH`).
+**Implementation**: **synth-pdb** mirrors sidechain coordinates across the N-CA-C backbone plane and writes the PDB Chemical Component Dictionary codes (e.g., `DAL` for D-alanine, `DPN` for D-phenylalanine, `DSN` for D-serine, `DSG` for D-asparagine and `MED` for D-methionine). Files written by older releases used `DAN`, `DME`, `DPH` and `DSE` for the last four; those legacy codes are still recognised when synth-pdb reads a structure, but are never written.
 
 #### 🧬 Secondary Structures
 **What**: Regular backbone patterns (helices, sheets)

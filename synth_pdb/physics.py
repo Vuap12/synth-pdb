@@ -21,6 +21,7 @@ import os
 import numpy as np
 
 from ._logging import DefaultFormat
+from .data import D_TO_L_PARENT_MAPPING
 
 # Constants
 # SSBOND_CAPTURE_RADIUS determines the maximum distance (in Angstroms) between two Sulfur atoms
@@ -710,7 +711,7 @@ class EnergyMinimizer:
         # human proteins but frequently lack templates for:
         # 1. Phosphorylated residues (SEP, TPO, PTR)
         # 2. Histidine tautomers (HIE, HID) named explicitly in the input.
-        # 3. D-Amino Acids (DAL, DPH, etc.) - These require L-analog templates.
+        # 3. D-Amino Acids (DAL, DPN, etc.) - These require L-analog templates.
         #
         # To prevent "No template found" errors, we surgically rename residues to
         # their standard counterparts BEFORE loading. We preserve the original
@@ -723,25 +724,8 @@ class EnergyMinimizer:
             "HIE": "HIS",
             "HID": "HIS",
             "HIP": "HIS",
-            "DAL": "ALA",
-            "DAR": "ARG",
-            "DAN": "ASN",
-            "DAS": "ASP",
-            "DCY": "CYS",
-            "DGL": "GLU",
-            "DGN": "GLN",
-            "DHI": "HIS",
-            "DIL": "ILE",
-            "DLE": "LEU",
-            "DLY": "LYS",
-            "DME": "MET",
-            "DPH": "PHE",
-            "DPR": "PRO",
-            "DSE": "SER",
-            "DTH": "THR",
-            "DTR": "TRP",
-            "DTY": "TYR",
-            "DVA": "VAL",
+            # D-amino acids, canonical and legacy codes alike.
+            **D_TO_L_PARENT_MAPPING,
         }
         ptm_atom_names = ["P", "O1P", "O2P", "O3P"]
 

@@ -13,7 +13,26 @@ def test_l_to_d_mapping():
     """Verify L to D mapping consistency."""
     for l_code, d_code in data.L_TO_D_MAPPING.items():
         assert l_code in data.STANDARD_AMINO_ACIDS or l_code == "CYS"
-        assert d_code.startswith("D")
+        assert len(d_code) == 3
+
+    # The Chemical Component Dictionary names that do not follow the
+    # "D" + parent pattern, and the legacy codes older releases wrote.
+    assert data.L_TO_D_MAPPING["ASN"] == "DSG"
+    assert data.L_TO_D_MAPPING["MET"] == "MED"
+    assert data.L_TO_D_MAPPING["PHE"] == "DPN"
+    assert data.L_TO_D_MAPPING["SER"] == "DSN"
+    assert data.LEGACY_D_AMINO_ACID_ALIASES == {
+        "DAN": "DSG",
+        "DME": "MED",
+        "DPH": "DPN",
+        "DSE": "DSN",
+    }
+    # Readers resolve canonical and legacy codes to the same L parent,
+    # while writers only ever emit the canonical codes.
+    for legacy, canonical in data.LEGACY_D_AMINO_ACID_ALIASES.items():
+        assert legacy not in data.D_AMINO_ACIDS
+        assert data.D_TO_L_PARENT_MAPPING[legacy] == data.D_TO_L_MAPPING[canonical]
+        assert legacy in data.D_AMINO_ACID_CODES
 
     # Glycine should not have a D-form
     assert "GLY" not in data.L_TO_D_MAPPING

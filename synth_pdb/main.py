@@ -1832,7 +1832,7 @@ def main() -> None:
                     from .torsion import calculate_torsion_angles, export_torsion_angles
 
                     # Sequence inference
-                    from .data import L_TO_D_MAPPING, ONE_TO_THREE_LETTER_CODE
+                    from .data import D_TO_L_PARENT_MAPPING, ONE_TO_THREE_LETTER_CODE
 
                     three_to_one = {v: k for k, v in ONE_TO_THREE_LETTER_CODE.items()}
                     # Add support for Histidine tautomers
@@ -1843,8 +1843,9 @@ def main() -> None:
                     three_to_one["SEP"] = "S"
                     three_to_one["TPO"] = "T"
                     three_to_one["PTR"] = "Y"
-                    # Add support for D-amino acids
-                    for l_name, d_name in L_TO_D_MAPPING.items():
+                    # Add support for D-amino acids, including the legacy
+                    # codes older releases wrote.
+                    for d_name, l_name in D_TO_L_PARENT_MAPPING.items():
                         three_to_one[d_name] = three_to_one[l_name]
 
                     res_names = [
