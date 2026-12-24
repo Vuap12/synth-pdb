@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Upgrade notes
+- **A `--format` that contradicts the `--output` extension is now an error.** For
+  example, `--format pdb --output x.cif` used to write PDB text to `x.cif`. Drop
+  `--format`, or change the file name.
+
 ### Fixed
 
 - --format now follows the --output extension. --output x.cif without --format writes mmCIF instead of PDB text in a .cif file (likewise .bcif/.pdb); with neither, the default stays pdb. An explicit --format that contradicts the extension is an error rather than silently writing the wrong format (#93).
