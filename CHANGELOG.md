@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `scripts/make_gallery.py` regenerates the documentation gallery
+  images from fixed seeds (matplotlib rendering; OpenMM for the
+  minimized examples), at their existing sizes, with `--only` and
+  `--check` modes. The gallery images are regenerated with it, so they
+  no longer predate the 2.3/2.4 geometry fixes. (#55)
+
 ### Changed
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to

@@ -93,6 +93,24 @@ git push origin feature/your-feature-name
 
 Go to your forked repository on GitHub and open a Pull Request (PR) to the `main` branch of the original `synth-pdb` repository. Please provide a clear description of your changes and reference any related issues.
 
+## Regenerating the documentation gallery
+
+The images in `docs/images/gallery/` are rebuilt by
+`scripts/make_gallery.py`, which builds each gallery structure from a
+fixed seed with the command the [Examples Gallery](../examples/gallery.md)
+shows and renders it with matplotlib (in the `dev` extra; the minimized
+examples also need OpenMM from the `physics` extra). Run it after a
+geometry change so the pictures do not age in place:
+
+```bash
+python scripts/make_gallery.py            # rebuild every image
+python scripts/make_gallery.py --only zinc_finger
+python scripts/make_gallery.py --check    # verify sizes, write nothing
+```
+
+Structure images are written at 481×504 (`cryo_em.png` at 484×500) and
+the SAXS plot at 2400×1500, the sizes the gallery has always used.
+
 ## Code of Conduct
 
 Please note that this project is released with a Contributor Code of Conduct. By participating in this project, you agree to abide by its terms.
