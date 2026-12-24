@@ -15,8 +15,8 @@ from .data import (
     BOND_LENGTH_CA_C,
     BOND_LENGTH_N_CA,
     CHARGED_AMINO_ACIDS,
+    D_TO_L_MAPPING,
     HYDROPHOBIC_AMINO_ACIDS,
-    L_TO_D_MAPPING,
     NEGATIVE_AMINO_ACIDS,
     POLAR_UNCHARGED_AMINO_ACIDS,
     POSITIVE_AMINO_ACIDS,
@@ -2155,8 +2155,8 @@ class PDBValidator:
                 )
 
                 # Identify if this is a D-amino acid based on the residues list
-                # (e.g., DAL, DAR, DAN).
-                is_d = res_name in L_TO_D_MAPPING.values()
+                # (e.g., DAL, DAR, DSG).
+                is_d = res_name in D_TO_L_MAPPING
                 if is_d:
                     self.violations.append(
                         f"Non-biological stereochemistry: Chain {chain_id}, Residue {res_num} {res_name} "

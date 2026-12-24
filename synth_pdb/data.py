@@ -65,11 +65,12 @@ STANDARD_AMINO_ACIDS: list[str] = [
 #    For example, a "D-Proline" can induce a different type of beta-turn
 #    that is energetically impossible for L-Proline.
 #
-# These 3-letter codes are standardized in the PDB (e.g., DAL for D-Alanine).
+# These 3-letter codes are standardized in the PDB's Chemical Component Dictionary
+# (e.g., DAL for D-Alanine). Not all of them start with D.
 L_TO_D_MAPPING: dict[str, str] = {
     "ALA": "DAL",
     "ARG": "DAR",
-    "ASN": "DAN",
+    "ASN": "DSG",
     "ASP": "DAS",
     "CYS": "DCY",
     "GLU": "DGL",
@@ -78,16 +79,25 @@ L_TO_D_MAPPING: dict[str, str] = {
     "ILE": "DIL",
     "LEU": "DLE",
     "LYS": "DLY",
-    "MET": "DME",
-    "PHE": "DPH",
+    "MET": "MED",
+    "PHE": "DPN",
     "PRO": "DPR",
-    "SER": "DSE",
+    "SER": "DSN",
     "THR": "DTH",
     "TRP": "DTR",
     "TYR": "DTY",
     "VAL": "DVA",
 }
 D_AMINO_ACIDS: list[str] = list(L_TO_D_MAPPING.values())
+
+# Codes that synth-pdb 2.6.0 and earlier wrote for four D-amino acids, and the
+# correct ones. In the PDB the old codes name other compounds, so they are accepted
+# when reading but never written.
+LEGACY_D_CODES: dict[str, str] = {"DAN": "DSG", "DME": "MED", "DPH": "DPN", "DSE": "DSN"}
+
+# D-code to L-code, for reading. Includes the legacy codes.
+D_TO_L_MAPPING: dict[str, str] = {d_code: l_code for l_code, d_code in L_TO_D_MAPPING.items()}
+D_TO_L_MAPPING.update({old: D_TO_L_MAPPING[new] for old, new in LEGACY_D_CODES.items()})
 
 # Post-Translational Modifications
 MODIFIED_AMINO_ACIDS: list[str] = [

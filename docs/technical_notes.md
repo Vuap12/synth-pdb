@@ -64,7 +64,7 @@ Downstream tools and viewers (PyMOL, ChimeraX) rely on the original PTM names (`
 After minimization, the `_do_energy_minimization` function in `generator.py` manually restores these names by mapping the original sequence back onto the minimized coordinates. This is applied to both the `Biotite` AtomArray and the raw PDB string output.
 
 **Future Enhancement:**
-Currently, this restoration logic covers PTMs (`SEP`, `TPO`, `PTR`) and Histidine tautomers (`HIE`, `HID`, `HIP`). It should be extended to include **D-Amino Acids** (e.g., `DAL`, `DSE`, etc.), which are also renamed to standard types before simulation in `physics.py`.
+Currently, this restoration logic covers PTMs (`SEP`, `TPO`, `PTR`) and Histidine tautomers (`HIE`, `HID`, `HIP`). It should be extended to include **D-Amino Acids** (e.g., `DAL`, `DSN`, etc.), which are also renamed to standard types before simulation in `physics.py`.
 
 ## Dependency Constraints
 

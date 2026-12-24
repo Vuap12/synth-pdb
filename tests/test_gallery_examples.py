@@ -226,9 +226,9 @@ class TestGalleryExamples:
             main()
         assert output_file.exists()
         content = output_file.read_text()
-        # DAL is the code for D-ALA, DSE for D-SER
+        # DAL is the code for D-ALA, DSN for D-SER
         assert "DAL" in content
-        assert "DSE" in content
+        assert "DSN" in content
         assert "GLY" in content
 
     # --- Biological and Advanced Examples ---
@@ -249,10 +249,11 @@ class TestGalleryExamples:
             "--gen-relax",
             # Seeded so the run time is predictable and all three disulfides form:
             # cysteine pairs are only bonded when they start within 18 A, which a
-            # random-coil start allows for roughly one seed in six. Seed 41 took
-            # about 2 min locally.
+            # random-coil start allows for roughly one seed in six. Seed 43 took
+            # about 2 min locally. (It was 41, whose coil changed with the
+            # corrected carbonyl look-ahead and now forms only two bonds.)
             "--seed",
-            "41",
+            "43",
             "--output",
             str(output_file),
         ]

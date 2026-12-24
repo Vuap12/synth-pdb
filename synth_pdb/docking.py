@@ -4,6 +4,8 @@ import openmm as mm
 import openmm.app as app
 from openmm import unit
 
+from .data import D_TO_L_MAPPING
+
 logger = logging.getLogger(__name__)
 
 
@@ -44,25 +46,7 @@ class DockingPrep:
                 "HIE": "HIS",
                 "HID": "HIS",
                 "HIP": "HIS",
-                "DAL": "ALA",
-                "DAR": "ARG",
-                "DAN": "ASN",
-                "DAS": "ASP",
-                "DCY": "CYS",
-                "DGL": "GLU",
-                "DGN": "GLN",
-                "DHI": "HIS",
-                "DIL": "ILE",
-                "DLE": "LEU",
-                "DLY": "LYS",
-                "DME": "MET",
-                "DPH": "PHE",
-                "DPR": "PRO",
-                "DSE": "SER",
-                "DTH": "THR",
-                "DTR": "TRP",
-                "DTY": "TYR",
-                "DVA": "VAL",
+                **D_TO_L_MAPPING,
             }
             ptm_atom_names = ["P", "O1P", "O2P", "O3P"]
 

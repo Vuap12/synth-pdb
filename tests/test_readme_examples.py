@@ -263,7 +263,7 @@ class TestReadmeExamples:
             main()
         assert output_file.exists()
         content = output_file.read_text()
-        assert "DPH" in content
+        assert "DPN" in content
 
     # --- Architectural Protein Examples ---
 

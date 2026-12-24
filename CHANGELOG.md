@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`SOURCE_DATE_EPOCH` sets the date in the PDB `HEADER` record,** so seeded files
+  are identical on different days. An invalid value is ignored with a warning.
+
 ### Changed
 - **Importing `synth_pdb` no longer imports its heavy dependencies.**
   The package `__init__` eagerly imported the generator, validator,
@@ -23,13 +27,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when the name is used. One visible difference: a missing or broken
   heavy dependency now surfaces when a public name is first accessed,
   not at `import synth_pdb` time.
-
 - Tidied the repository root. `incubator/` moved to `examples/incubator/`, the
   experimental PDB files used by tests moved from `artifacts/benchmark_cache/` to
   `tests/data/experimental/`, and `publish.sh` moved to
   `scripts/check_release_build.sh`. The `setup.py` shim and the `requirements.txt`
   that only ran `pip install -e .[dev]` were removed; install with
   `pip install -e ".[dev]"`.
+### Upgrade notes
+- **Four D-residues have new names in output files.** D-Asn, D-Met, D-Phe and D-Ser
+  are now written as `DSG`, `MED`, `DPN` and `DSN`, their codes in the PDB's
+  Chemical Component Dictionary, instead of `DAN`, `DME`, `DPH` and `DSE`, which
+  name other compounds. Files and sequences with the old codes are still read.
+  This also removes false close contacts between bonded atoms of these residues
+  from validation reports.
+
+### Fixed
+- **Random coils avoid the real carbonyl oxygen.** The check that keeps a coil
+  from crossing itself predicted each O at a fixed N-CA-C-O dihedral of 180
+  degrees instead of psi + 180, up to about 2 A from where it ends up. The same
+  seed can give a different random coil from 2.6.0.
+- **NMR, CD, coupling and MSA files no longer overwrite the structure.** With an
+  `--output` name that does not end in `.pdb`, such as `x.cif`, options like
+  `--gen-nef` and `--gen-couplings` wrote their file over the structure file. They
+  now write `x.nef`, `x_j.csv` and so on, as they do for `x.pdb`.
 
 ## [2.6.0] - 2026-12-22
 

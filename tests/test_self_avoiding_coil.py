@@ -137,13 +137,13 @@ def test_other_conformations_draw_no_extra_random_numbers(monkeypatch: pytest.Mo
 
 
 def test_coil_that_never_crosses_is_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Seed 2 of this short coil needs no redraw, so the look-ahead must leave the
+    # Seed 3 of this short coil needs no redraw, so the look-ahead must leave the
     # random stream, and therefore the structure, exactly as it was.
-    with_check = _coil(2, "AAAAAAAA")
+    with_check = _coil(3, "AAAAAAAA")
     monkeypatch.setattr(
         generator, "_avoid_backbone_crossing", lambda *args, **kwargs: (args[3], True)
     )
-    assert _coil(2, "AAAAAAAA") == with_check
+    assert _coil(3, "AAAAAAAA") == with_check
 
 
 def test_trapped_chain_is_rebuilt(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -158,8 +158,53 @@ def test_trapped_chain_is_rebuilt(monkeypatch: pytest.MonkeyPatch) -> None:
         return angles, clear and not (args[5] == 5 and calls.count(5) == 1)
 
     monkeypatch.setattr(generator, "_avoid_backbone_crossing", trapped_once)
-    text = _coil(1, "AAAAAAAAAA")
+    text = _coil(2, "AAAAAAAAAA")
     assert calls.count(5) == 2
     # The rebuild starts again at residue 1 (index 1 is the first look-ahead call).
     assert calls.index(1, 1) > calls.index(5)
     assert text.count(" CA ") == 10
+
+
+def test_look_ahead_places_the_carbonyl_oxygen_from_psi() -> None:
+    # O lies in the peptide plane opposite the next N, at psi + 180. Put one earlier
+    # atom just beyond that point, where only an O placed there comes too close.
+    prev_c = np.array([-0.5, 2.2, 0.0])
+    n = np.array([0.0, 1.0, 0.0])
+    ca = np.array([1.0, 1.0, 0.0])
+    phi, psi = -60.0, -47.0
+    c = generator._place_atom_with_dihedral(
+        prev_c, n, ca, generator.BOND_LENGTH_CA_C, generator.ANGLE_N_CA_C, phi
+    )
+    o = generator._place_atom_with_dihedral(
+        n, ca, c, generator.BOND_LENGTH_C_O, generator.ANGLE_CA_C_O, psi + 180.0
+    )
+    outward = (o - c) / np.linalg.norm(o - c)
+
+    def is_clear(gap: float) -> bool:
+        far = {name: np.full(3, 50.0) for name in ("N", "CA", "C", "O")}
+        _, clear = generator._avoid_backbone_crossing(
+            prev_c,
+            n,
+            ca,
+            (phi, psi),
+            {0: {**far, "C": o + gap * outward}, 1: far},
+            2,
+            lambda: (phi, psi),
+            [False] * 4,
+            lambda *_: False,
+        )
+        return clear
+
+    assert not is_clear(generator.CROSSING_MIN_HEAVY - 0.1)
+    assert is_clear(generator.CROSSING_MIN_HEAVY + 0.1)
+
+
+@pytest.mark.parametrize("psi", [-47.0, 0.0, 120.0])
+def test_predicted_oxygen_is_opposite_the_next_nitrogen(psi: float) -> None:
+    n, ca = np.array([0.0, 1.0, 0.0]), np.array([1.0, 1.0, 0.0])
+    c, o, next_n, _ = generator._predict_backbone_atoms(
+        np.array([-0.5, 2.2, 0.0]), n, ca, -60.0, psi
+    )
+    assert np.degrees(struc.dihedral(n, ca, c, next_n)) == pytest.approx(psi, abs=1e-3)
+    o_dihedral = np.degrees(struc.dihedral(n, ca, c, o))
+    assert (o_dihedral - psi) % 360 == pytest.approx(180.0, abs=1e-3)

@@ -16,6 +16,7 @@ from .data import (
     BOND_LENGTH_CA_C,
     BOND_LENGTH_N_CA,
     BOND_LENGTH_N_H,
+    LEGACY_D_CODES,
     ONE_TO_THREE_LETTER_CODE,
     RAMACHANDRAN_PRESETS,
     proline_compatible_phi,
@@ -322,7 +323,7 @@ class BatchedGenerator:
                         if len(p) == 1:
                             resolved.append(ONE_TO_THREE_LETTER_CODE.get(p, p))
                         else:
-                            resolved.append(p)
+                            resolved.append(LEGACY_D_CODES.get(p, p))
                 self.chain_sequences.append(resolved)
             else:
                 # Convert 1-letter IUPAC codes to standard 3-letter codes
