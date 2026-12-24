@@ -26,7 +26,7 @@ synth-pdb --sequence "ALA-GLY-SER-THR-VAL" --output test.pdb
 | `--length` | Length of the amino acid sequence (number of residues). | 10 |
 | `--sequence` | Specify an amino acid sequence (e.g., 'AGV' or 'ALA-GLY-VAL'). | (Random) |
 | `--output` | Output filename. | (Generated) |
-| `--format` | Output file format: `pdb`, `cif`, `bcif`. If omitted, inferred from the `--output` extension (`.cif`/`.bcif`/`.pdb`), else `pdb`. An explicit `--format` contradicting the extension is an error. | inferred |
+| `--format` | Output file format (pdb, cif, bcif). If omitted, inferred from the --output extension, else pdb; an explicit --format contradicting the extension is an error. | - |
 | `--conformation` | Secondary structure conformation: `alpha`, `beta`, `ppii`, `extended`, `random`. | `alpha` |
 | `--structure` | Per-region conformation specification (e.g., '1-10:alpha,11-14:typeII,15-20:beta'). | - |
 | `--seed` | Random seed for reproducible generation. | - |
@@ -149,7 +149,7 @@ synth-pdb --sequence "MEELQK" --visualize
 | `--version` | Show the installed synth-pdb version and exit. | - |
 | `--length` | Length of the amino acid sequence (number of residues). Default: 10 (or inferred from --structure if provided). | - |
 | `--output` | Optional: Output filename. If not provided, a default name will be generated. | - |
-| `--format` | Output file format (pdb, cif, bcif). Default: inferred from the `--output` extension, else pdb; contradicting the extension is an error. Choices: `pdb`, `cif`, `bcif`. | inferred |
+| `--format` | Output file format (pdb, cif, bcif). If omitted, inferred from the --output extension, else pdb; an explicit --format contradicting the extension is an error. Choices: `pdb`, `cif`, `bcif`. | - |
 | `--log-level` | Set the logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL). Choices: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`. | `INFO` |
 | `--prompt` | Natural language prompt to generate structures using an LLM. | - |
 | `--llm-backend` | Backend to use for --prompt. 'local' downloads and runs a model locally. 'openai' requires OPENAI_API_KEY. Choices: `local`, `openai`. | `local` |
