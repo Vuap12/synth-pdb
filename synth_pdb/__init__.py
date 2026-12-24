@@ -48,6 +48,26 @@ _LAZY_ATTRIBUTES: dict[str, str] = {
     "generate_msa": "synth_pdb.msa",
 }
 
+# Submodules that eager imports used to load as a side effect. They stay reachable
+# as attributes, so ``import synth_pdb; synth_pdb.generator`` keeps working.
+_LAZY_SUBMODULES = frozenset(
+    {
+        "batch_generator",
+        "biophysics",
+        "clash_repair",
+        "data",
+        "generator",
+        "geometry",
+        "msa",
+        "packing",
+        "pdb_utils",
+        "physics",
+        "relaxation",
+        "scoring",
+        "validator",
+    }
+)
+
 # Get the root logger for this package
 logger = logging.getLogger(__name__)
 
@@ -60,7 +80,10 @@ except ImportError:
 
 
 def __getattr__(name: str) -> Any:
-    """Resolve a public name from its submodule on first access (PEP 562)."""
+    """Resolve a public name or submodule on first access (PEP 562)."""
+    if name in _LAZY_SUBMODULES:
+        # Importing a submodule also binds it on the package.
+        return import_module(f"{__name__}.{name}")
     module_name = _LAZY_ATTRIBUTES.get(name)
     if module_name is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
@@ -72,4 +95,4 @@ def __getattr__(name: str) -> Any:
 
 def __dir__() -> list[str]:
     """List the public names alongside whatever is already loaded."""
-    return sorted(set(globals()) | set(__all__))
+    return sorted(set(globals()) | set(__all__) | _LAZY_SUBMODULES)

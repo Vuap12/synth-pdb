@@ -39,7 +39,9 @@ def test_importing_the_package_pulls_in_no_heavy_dependencies() -> None:
         heavy = [m for m in ("biotite", "numpy", "scipy", "synth_nmr", "openmm")
                  if m in sys.modules]
         assert not heavy, f"import synth_pdb pulled in {heavy}"
-        loaded = [m for m in sys.modules if m.startswith("synth_pdb.")]
+        # setuptools_scm generates _version.py on install; it only holds strings.
+        loaded = [m for m in sys.modules
+                  if m.startswith("synth_pdb.") and m != "synth_pdb._version"]
         assert not loaded, f"import synth_pdb loaded submodules {loaded}"
         assert isinstance(synth_pdb.__version__, str)
         """)
@@ -84,6 +86,20 @@ def test_public_names_resolve_lazily_and_keep_identity() -> None:
         for name in synth_pdb.__all__:
             assert name in dir(synth_pdb), name
             assert hasattr(synth_pdb, name), name
+        """)
+    assert result.returncode == 0, result.stderr
+
+
+def test_submodules_are_still_reachable_as_attributes() -> None:
+    """``import synth_pdb; synth_pdb.generator`` worked with eager imports."""
+    result = _run("""
+        import sys
+        import synth_pdb
+
+        assert callable(synth_pdb.generator.generate_pdb_content)
+        for name in synth_pdb._LAZY_SUBMODULES:
+            assert getattr(synth_pdb, name) is sys.modules[f"synth_pdb.{name}"], name
+            assert name in dir(synth_pdb), name
         """)
     assert result.returncode == 0, result.stderr
 
